@@ -1,17 +1,18 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import topBgImg from "../assets/designImg4.png";
-import bottomImg1 from "../assets/Img1.png";
-import bottomImg2 from "../assets/Img2.png";
-import bottomImg3 from "../assets/Img3.png";
+import bottomImg1 from "../assets/img1.png";
+import bottomImg2 from "../assets/img2.png";
+import bottomImg3 from "../assets/img3.png";
 import bottomImg4 from "../assets/Img4.png";
-import bottomImg5 from "../assets/Img5.png";
+import bottomImg5 from "../assets/img5.png";
 import img1 from "../assets/featureInfoImg1.png";
 import img2 from "../assets/featureInfoImg2.png";
 import img3 from "../assets/featureInfoImg3.png";
 import img4 from "../assets/featureInfoImg4.png";
 import Navbar from "./templates/Navbar";
 import { wrap, h2, btn, panel } from "./Ui";
+
 
 const info =
   "در فرتاک فرزندان شما می‌توانند از آموزش‌های متعددی برخوردار باشند از جمله کلاس‌های زبان. شما می‌توانید به انتخاب خود و یا فرزندتان یکی از زبان‌های انگلیسی، آلمانی، فرانسوی، روسی و ایتالیایی را برای فرزندتان انتخاب کنید تا در گروه‌های کلاسی زبان مورد نظر خود قرار بگیرد. روند به این صورت است که بعد از انتخاب زبان مورد نظر، برنامه کلاسی فرزند شما بر اساس انتخاب‌های شما تنظیم می‌شود تا هر دانش‌آموز بتواند در کلاس‌هایی که به آن علاقه دارد حضور داشته باشد.";
