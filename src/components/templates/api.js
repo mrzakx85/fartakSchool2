@@ -2,16 +2,13 @@ const BASE = "/api";
 
 async function request(path, method = "GET", data) {
   const isFile = data instanceof FormData;
-  const res = await fetch(
-    `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/your-route`,
-    {
-      method,
-      // The browser sets the multipart header for files itself
-      headers:
-        data && !isFile ? { "Content-Type": "application/json" } : undefined,
-      body: data && (isFile ? data : JSON.stringify(data)),
-    },
-  );
+  const res = await fetch("/api/auth/login", {
+    method,
+    // The browser sets the multipart header for files itself
+    headers:
+      data && !isFile ? { "Content-Type": "application/json" } : undefined,
+    body: data && (isFile ? data : JSON.stringify(data)),
+  });
   if (res.status === 401 && path !== "auth/login")
     window.location.assign("/Login");
   if (!res.ok) {
