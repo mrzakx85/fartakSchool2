@@ -1,12 +1,9 @@
-import { DatabaseSync } from "node:sqlite";
-import path from "node:path";
-import { DATA_DIR } from "./config.js";
+import { createClient } from "@libsql/client";
+import { TURSO_AUTH_TOKEN, TURSO_DATABASE_URL } from "./config.js";
 
-export const db = new DatabaseSync(path.join(DATA_DIR, "fartak.db"));
+const client = createClient({ url: TURSO_DATABASE_URL, authToken: TURSO_AUTH_TOKEN });
 
-db.exec(`
-  PRAGMA journal_mode = WAL;
-
+await client.executeMultiple(`
   CREATE TABLE IF NOT EXISTS news (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
     type      TEXT NOT NULL CHECK (type IN ('story','featured','card')),
@@ -32,6 +29,17 @@ db.exec(`
     expiresAt INTEGER NOT NULL
   );
 
-  -- Changing the password in .env signs everyone out on restart
-  DELETE FROM sessions;
+  CREATE TABLE IF NOT EXISTS hits (
+    key     TEXT PRIMARY KEY,
+    count   INTEGER NOT NULL,
+    resetAt INTEGER NOT NULL
+  );
 `);
+
+const query = (sql, args) => client.execute({ sql, args });
+
+export const db = {
+  all: async (sql, ...args) => (await query(sql, args)).rows,
+  get: async (sql, ...args) => (await query(sql, args)).rows[0],
+  run: (sql, ...args) => query(sql, args),
+};

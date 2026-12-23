@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import topBgImg from "../assets/designImg4.png";
-import bottomImg1 from "../assets/img1.png";
-import bottomImg2 from "../assets/img2.png";
-import bottomImg3 from "../assets/img3.png";
-import bottomImg4 from "../assets/Img4.png";
-import bottomImg5 from "../assets/img5.png";
-import img1 from "../assets/featureInfoImg1.png";
-import img2 from "../assets/featureInfoImg2.png";
-import img3 from "../assets/featureInfoImg3.png";
-import img4 from "../assets/featureInfoImg4.png";
+import topBgImg from "../assets/designImg4.webp";
+import bottomImg1 from "../assets/img1.webp";
+import bottomImg2 from "../assets/img2.webp";
+import bottomImg3 from "../assets/img3.webp";
+import bottomImg4 from "../assets/Img4.webp";
+import bottomImg5 from "../assets/img5.webp";
+import img1 from "../assets/featureInfoImg1.webp";
+import img2 from "../assets/featureInfoImg2.webp";
+import img3 from "../assets/featureInfoImg3.webp";
+import img4 from "../assets/featureInfoImg4.webp";
 import Navbar from "./templates/Navbar";
 import { wrap, h2, btn, panel } from "./Ui";
 

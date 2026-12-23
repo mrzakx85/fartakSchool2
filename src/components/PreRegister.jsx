@@ -36,14 +36,21 @@ export default function PreRegister() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    reset,
+    formState: { errors, isSubmitting },
   } = useForm({ resolver: yupResolver(schema) });
+
   const onFormSubmit = async (data) => {
     try {
       await addRegistration(data);
+      reset();
       alert("پیش ثبت نام شما ثبت شد.");
-    } catch {
-      alert("ارسال ممکن نشد.");
+    } catch (e) {
+      alert(
+        e.status === 409
+          ? "با این کد ملی قبلاً درخواست ثبت شده است."
+          : "ارسال ممکن نشد.",
+      );
     }
   };
 
@@ -84,8 +91,12 @@ export default function PreRegister() {
                 </span>
               </label>
             ))}
-            <button type="submit" className={`${btn} md:col-span-2`}>
-              ارسال پیش ثبت نام
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className={`${btn} disabled:opacity-50 md:col-span-2`}
+            >
+              {isSubmitting ? "در حال ارسال..." : "ارسال پیش ثبت نام"}
             </button>
           </form>
         </div>

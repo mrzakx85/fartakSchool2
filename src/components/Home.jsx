@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import bottomBoxImg from "../assets/bottomBoxImg.png";
-import cardImg from "../assets/designImg3.png";
+import bottomBoxImg from "../assets/bottomBoxImg.webp";
+import cardImg from "../assets/designImg3.webp";
 import Navbar from "./templates/Navbar";
 import { getNews } from "./templates/api";
 import NewsBlocks from "./templates/NewsBlocks";

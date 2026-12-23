@@ -1,9 +1,7 @@
 import { Router } from "express";
-import { unlink } from "node:fs/promises";
-import path from "node:path";
+import { del } from "@vercel/blob";
 import { db } from "../db.js";
 import { requireAdmin } from "../auth.js";
-import { UPLOAD_DIR } from "../config.js";
 import { HttpError, id, text } from "../validate.js";
 
 export const news = Router();
@@ -12,15 +10,13 @@ export const news = Router();
 const LIMITS = { story: 10, featured: 5, card: 5 };
 
 // Is there room for one more of this type? (ignoring the item being edited)
-function hasRoom(type, exceptId = 0) {
-  const { n } = db
-    .prepare("SELECT COUNT(*) AS n FROM news WHERE type = ? AND id != ?")
-    .get(type, exceptId);
+async function hasRoom(type, exceptId = 0) {
+  const { n } = await db.get("SELECT COUNT(*) AS n FROM news WHERE type = ? AND id != ?", type, exceptId);
   return n < LIMITS[type];
 }
 
-const find = (newsId) =>
-  db.prepare("SELECT * FROM news WHERE id = ?").get(newsId);
+const find = async (newsId) =>
+  await db.get("SELECT * FROM news WHERE id = ?", newsId);
 
 function parse(input = {}) {
   const type = input.type;
@@ -35,7 +31,7 @@ function parse(input = {}) {
   };
   if (
     item.image &&
-    !/^(\/uploads\/[\w-]+\.\w+|https?:\/\/\S+)$/.test(item.image)
+    !/^https?:\/\/\S+$/.test(item.image)
   )
     throw new HttpError(400, "invalid media link");
   if (
@@ -48,42 +44,38 @@ function parse(input = {}) {
 
 // Delete an uploaded file once no news item uses it
 async function removeUnused(url) {
-  if (!url?.startsWith("/uploads/")) return;
-  if (db.prepare("SELECT 1 FROM news WHERE image = ?").get(url)) return;
-  await unlink(path.join(UPLOAD_DIR, path.basename(url))).catch(() => {});
+  if (!URL.canParse(url) || !new URL(url).hostname.endsWith(".blob.vercel-storage.com")) return;
+  if (await db.get("SELECT 1 FROM news WHERE image = ?", url)) return;
+  await del(url).catch(console.error);
 }
 
 // Public, newest first
-news.get("/", (req, res) => {
-  res.json(db.prepare("SELECT * FROM news ORDER BY id DESC").all());
+news.get("/", async (req, res) => {
+  res.json(await db.all("SELECT * FROM news ORDER BY id DESC"));
 });
 
-news.post("/", requireAdmin, (req, res) => {
+news.post("/", requireAdmin, async (req, res) => {
   const n = parse(req.body);
-  if (!hasRoom(n.type)) throw new HttpError(409, `${n.type} limit reached`);
-  const { lastInsertRowid } = db
-    .prepare("INSERT INTO news (type, title, body, image) VALUES (?, ?, ?, ?)")
-    .run(n.type, n.title, n.body, n.image);
-  res.status(201).json(find(lastInsertRowid));
+  if (!(await hasRoom(n.type))) throw new HttpError(409, `${n.type} limit reached`);
+  const { lastInsertRowid } = await db.run("INSERT INTO news (type, title, body, image) VALUES (?, ?, ?, ?)", n.type, n.title, n.body, n.image);
+  res.status(201).json(await find(lastInsertRowid));
 });
 
 news.put("/:id", requireAdmin, async (req, res) => {
-  const old = find(id(req.params.id));
+  const old = await find(id(req.params.id));
   if (!old) throw new HttpError(404, "not found");
   const n = parse(req.body);
-  if (!hasRoom(n.type, old.id))
+  if (!(await hasRoom(n.type, old.id)))
     throw new HttpError(409, `${n.type} limit reached`);
-  db.prepare(
-    "UPDATE news SET type = ?, title = ?, body = ?, image = ? WHERE id = ?",
-  ).run(n.type, n.title, n.body, n.image, old.id);
+  await db.run("UPDATE news SET type = ?, title = ?, body = ?, image = ? WHERE id = ?", n.type, n.title, n.body, n.image, old.id);
   if (old.image !== n.image) await removeUnused(old.image);
-  res.json(find(old.id));
+  res.json(await find(old.id));
 });
 
 news.delete("/:id", requireAdmin, async (req, res) => {
-  const old = find(id(req.params.id));
+  const old = await find(id(req.params.id));
   if (!old) throw new HttpError(404, "not found");
-  db.prepare("DELETE FROM news WHERE id = ?").run(old.id);
+  await db.run("DELETE FROM news WHERE id = ?", old.id);
   await removeUnused(old.image);
   res.json({ ok: true });
 });

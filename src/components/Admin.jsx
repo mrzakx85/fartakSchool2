@@ -6,6 +6,7 @@ import {
   deleteNews,
   getRegistrations,
   updateRegistration,
+  deleteRegistration,
   uploadMedia,
   logout,
 } from "./templates/api";
@@ -51,6 +52,21 @@ function StatusSelect({ reg, disabled, onChange }) {
         </option>
       ))}
     </select>
+  );
+}
+
+// Only shown once the request has been followed up
+function DeleteButton({ reg, disabled, onDelete }) {
+  if (reg.status !== "called" && reg.status !== "enrolled") return null;
+  return (
+    <button
+      onClick={() => onDelete(reg)}
+      disabled={disabled}
+      aria-label={`حذف درخواست ${reg.name}`}
+      className="cursor-pointer rounded-xl border-2 border-red-400 px-4 py-2 text-sm font-bold text-red-400 disabled:opacity-50"
+    >
+      حذف
+    </button>
   );
 }
 
@@ -102,6 +118,14 @@ export default function Admin() {
       const saved = await updateRegistration({ ...reg, status });
       setRegs((list) => list.map((r) => (r.id === saved.id ? saved : r)));
     });
+
+  const removeReg = (reg) => {
+    if (!window.confirm(`درخواست ${reg.name} حذف شود؟`)) return;
+    run(async () => {
+      await deleteRegistration(reg.id);
+      setRegs((list) => list.filter((r) => r.id !== reg.id));
+    });
+  };
 
   const newsCount = (type) => news.filter((n) => n.type === type).length;
   const editingType = news.find((n) => n.id === draft.id)?.type;
@@ -333,6 +357,7 @@ export default function Admin() {
                     <dt className="text-[#FFCC00]">آدرس</dt>
                     <dd className="wrap-anywhere">{r.address}</dd>
                   </dl>
+                  <DeleteButton reg={r} disabled={busy} onDelete={removeReg} />
                 </li>
               ))}
             </ul>
@@ -342,13 +367,19 @@ export default function Admin() {
               <table className="w-full text-right">
                 <thead className="text-sm text-[#FFCC00]">
                   <tr>
-                    {["نام", "تلفن", "مقطع", "کد ملی", "آدرس", "وضعیت"].map(
-                      (h) => (
-                        <th key={h} className="p-3">
-                          {h}
-                        </th>
-                      ),
-                    )}
+                    {[
+                      "نام",
+                      "تلفن",
+                      "مقطع",
+                      "کد ملی",
+                      "آدرس",
+                      "وضعیت",
+                      "عملیات",
+                    ].map((h) => (
+                      <th key={h} className="p-3">
+                        {h}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
@@ -369,6 +400,13 @@ export default function Admin() {
                           reg={r}
                           disabled={busy}
                           onChange={setStatus}
+                        />
+                      </td>
+                      <td className="p-3">
+                        <DeleteButton
+                          reg={r}
+                          disabled={busy}
+                          onDelete={removeReg}
                         />
                       </td>
                     </tr>
